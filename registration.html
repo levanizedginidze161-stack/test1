@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>რეგისტრაცია</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .hidden { display: none; }
+
+        header {
+            background-color: #3d74eb;
+            color: rgb(30, 218, 243);
+            filter: blur(10px);
+            filter: drop-shadow(0px 42px 100px #08e7f7);
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 15px;
+        }
+    
+        .warwera1 {
+            text-align: center;
+            padding: 10px 0;
+        }
+    
+       
+    
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .registracia {
+            justify-content: center;
+            margin: 20px;
+            padding: 10px;
+            border: 5px solid #61c9f1;
+            border-radius: 20px;
+            width: 300px;
+            text-align: center;
+        }
+        
+        button {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        footer {
+            background-color: #3d74eb;
+            color: rgb(30, 218, 243);
+            text-align: center;
+            padding: 10px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0px -30px 50px 3px #4cc8ee;
+        }
+        .informacia{
+            margin: 20px;
+            padding: 10px;
+            border: 5px solid #08e7dc;
+            border-radius: 400px;
+            width: 300px;
+            text-align: center;
+        }
+    </style>
+
+
+
+    <script>
+        function saveData() {
+            const profileImageInput = document.getElementById('profileImage');
+            const name = document.getElementById('name').value;
+            const surname = document.getElementById('surname').value;
+            const faculty = document.getElementById('faculty').value;
+            const course = document.getElementById('course').value;
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            
+            if (!profileImage || !name || !surname || !faculty || !course || !gender || !email || !password) {
+                alert("გთხოვთ შეავსოთ ყველა ველი!");
+                return;
+            }
+
+            const reader = new FileReader();
+        reader.onload = function (event) {
+            const profileImage = event.target.result;
+            const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+            
+            const newUser = {
+                profileImage,  // სურათის დამატება
+                name,
+                surname,
+                faculty,
+                course,
+                gender,
+                email,
+                password, // პაროლი იწერება
+                role: "user",  
+                status: "pending"
+            };
+
+            allUsers.push(newUser);
+            localStorage.setItem('allUsers', JSON.stringify(allUsers));
+
+            alert("მონაცემები წარმატებით შეინახა! გთხოვთ დაელოდოთ ადმინისტრატორის გადაწყვეტილებას.");
+            window.location.href = 'login.html';
+        };
+
+            if (profileImageInput.files.length > 0) {
+            reader.readAsDataURL(profileImageInput.files[0]);
+        } else {
+            reader.onload();  // თუ სურათი არ არის არჩეული, პროცესს ვაგრძელებთ
+        }
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const registrationStatus = localStorage.getItem("registrationStatus") || "closed";
+            const formContainer = document.getElementById("registrationForm");
+            const closedMessage = document.getElementById("closedMessage");
+
+            if (registrationStatus === "open") {
+                formContainer.classList.remove("hidden");
+                closedMessage.classList.add("hidden");
+            } else {
+                formContainer.classList.add("hidden");
+                closedMessage.classList.remove("hidden");
+            }
+        });
+
+
+
+    </script>
+</head>
+<body>
+    <header>
+        <h1>სამცხე ჯავახეთის სახელმწიფო უნივერსიტეტი</h1> 
+    </header>
+<div class="warwera1">
+ <h2>რეგისტრაცია</h2>
+</div>
+
+<div id="closedMessage">
+    <h2 style="color: red;">სარეგისტრაციო გვერდი დახურულია, გთხოვთ დაელოდოთ გახსნას</h2>
+</div>
+<div id="registrationForm" class="hidden">
+    <main>
+        <div class="registracia">
+    <form>
+        <label>სურათის ატვირთვა:</label><br />
+    <input type="file" id="profileImage" accept="image/*"><br />
+
+        <label>სახელი:</label><br />
+        <input type="text" id="name"><br />
+        <label>გვარი:</label><br />
+        <input type="text" id="surname"><br />
+        <label>აირჩიეთ ფაკულტეტი:</label><br />
+        <select id="faculty">
+            <optgroup label="იურიდიული ფაკულტეტი">
+                <option value="სამართალი">სამართალი</option>
+                <option value="საჯარო">საჯარო</option>
+            </optgroup>        
+            <optgroup label="განათლების, ჰუმანიტარულ და სოციალურ მეცნიერებათა ფაკულტეტი">
+                <option value="ისტორია">ისტორია</option>
+                <option value="ქართული ფილოლოგია">ქართული ფილოლოგია</option>
+                <option value="დაწყებითი განათლება">დაწყებითი განათლება</option>
+                <option value="ინგლისური ფილოლოგია">ინგლისური ფილოლოგია</option>
+            </optgroup>
+            <optgroup label="ბიზნესადმინისტრირების ფაკულტეტი">
+                <option value="ეკონომიკა">ეკონომიკა</option>
+                <option value="ბიზნესის ადმინისტრირება">ბიზნესის ადმინისტრირება</option>
+            </optgroup>
+            <optgroup label="ინჟინერიის, აგრარულ და საბუნებისმეტყველო მეცნიერებათა ფაკულტეტი">
+                <option value="ინფორმაციული ტექნოლოგიები">ინფორმაციული ტექნოლოგიები</option>
+                <option value="აგრონომია">აგრონომია</option>
+                <option value="ეკოლოგია">ეკოლოგია</option>
+                <option value="ვეტერინარია">ვეტერინარია</option>
+            </optgroup>
+        </select><br />
+        <label>კურსი:</label><br />
+        <input type="text" id="course" name="course" maxlength="1"><br />
+        <fieldset>
+            <legend>სქესი:</legend>
+            <input type="radio" name="gender" value="male" id="male">
+            <label for="male">მამრობითი</label><br />
+            <input type="radio" name="gender" value="female" id="female">
+            <label for="female">მდედრობითი</label><br />
+        </fieldset>
+        <label>ელ.ფოსტა:</label><br />
+        <input type="email" id="email" required><br />
+        <label>პაროლი:</label><br />
+        <input type="password" id="password" required><br />
+        <p>
+        <button type="button" onclick="saveData()">დარეგისტრირება</button>
+        <a href="login.html"><button type="button">შემოსვლა</button></a>
+        </p>
+    </form>
+</div>
+</main>
+<footer>
+    <div class="informacia">
+        <h1>საკონტაქტო ინფორმაცია</h1>
+        <p> ახალციხე </p>
+        <p>
+          info@example.com
+        </p>
+        <p> 598469206 </p>
+        <p> 571259619 </p>
+    </div>
+    <div class="informacia">
+        <h1>ონლაინ საკონტაქტო ინფორმაცია</h1>
+        <p> FACEBOOK</p>
+        <p>
+          INSTAGRAM
+        </p>
+        <p> TWITER </p>
+    </div>
+</footer>
+</div>
+</body>
+</html>

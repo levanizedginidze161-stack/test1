@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>მომხმარებლის გვერდი</title>
+    <style>
+
+        header {
+            background-color: #f70909;
+            color: rgb(23, 236, 4);
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 50px;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+
+        .card-container {
+            width: 400px;
+            height: 500px;
+            perspective: 1000px;
+        }
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 7s;
+        }
+        .card:hover {
+            transform: rotateY(180deg);
+        }
+        .card-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .card-front {
+            background-color: #0078d7;
+            color: white;
+        }
+        .card-back {
+            background-color: white;
+            color: #333;
+            transform: rotateY(180deg);
+            padding: 15px;
+        }
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: gray;
+            display: inline-block;
+        }
+        .approved {
+            color: green;
+        }
+        .rejected {
+            color: red;
+        }
+        .pending {
+            color: orange;
+        }
+        .submitted { 
+            color: blue; 
+        }
+
+        .location {
+            margin-top: 20px;
+            font-size: 16px;
+            color: white;
+        }
+        .location a {
+            color: whitesmoke;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="card-container">
+        <div class="card" id="card">
+            <div class="card-side card-front">
+                <img src="download.jpg" alt="უნივერსიტეტის ლოგო">
+                <h2>უნივერსიტეტი</h2>
+                <header>
+                    <!-- ლოკაცია -->
+        <p id="userLocation" class="location"> ლოკაცია</p>
+            </header>
+        
+            </div>
+
+
+            <div class="card-side card-back" id="cardBack">
+                <h3>მომხმარებლის ინფორმაცია</h3>
+                <p><strong>სახელი:</strong> <span id="name"></span></p>
+                <p><strong>გვარი:</strong> <span id="surname"></span></p>
+                <p><strong>სპეციალობა:</strong> <span id="faculty"></span></p>
+                <p><strong>კურსი:</strong> <span id="course"></span></p>
+                <p><strong>სქესი:</strong> <span id="gender"></span></p>
+                <p><strong>ელ.ფოსტა:</strong> <span id="email"></span></p>
+                <p><strong>სტატუსი:</strong> <span id="statusText"></span> <span id="statusIndicator" class="status-indicator"></span></p>
+                <button id="submitBtn">წარდგენა</button>
+
+                <p id="statusMessage"></p>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser")) || {};
+            if (!loggedInUser.name) {
+                alert("მომხმარებელი არ არის შესული!");
+                window.location.href = "login.html";
+                return;
+            }
+    
+            document.getElementById("name").textContent = loggedInUser.name;
+            document.getElementById("surname").textContent = loggedInUser.surname;
+            document.getElementById("faculty").textContent = loggedInUser.faculty;
+            document.getElementById("course").textContent = loggedInUser.course;
+            document.getElementById("gender").textContent = loggedInUser.gender;
+            document.getElementById("email").textContent = loggedInUser.email;
+    
+            // სტატუსის განახლების ფუნქცია
+            function updateStatus() {
+                let allUsers = JSON.parse(localStorage.getItem("allUsers")) || [];
+                let userIndex = allUsers.findIndex(u => u.email === loggedInUser.email);
+    
+                if (userIndex !== -1) {
+                    loggedInUser.status = allUsers[userIndex].status; // ადმინისტრატორის მიერ განახლებული სტატუსის აღება
+                    loggedInUser.submitted = allUsers[userIndex].submitted; // წარდგენის სტატუსიც განვაახლოთ
+                    loggedInUser.attendance = allUsers[userIndex].attendance || "pending";  // დაამატე attendance
+    
+                    localStorage.setItem("loggedInUser", JSON.stringify(loggedInUser)); // შევინახოთ განახლებული მონაცემები
+                }
+    
+                let statusText = "დაელოდეთ ადმინისტრატორის გადაწყვეტილებას";
+                let statusClass = "pending";
+                let statusColor = "gray"; // ფერის ცვლადი
+    
+                if (loggedInUser.status === "approved") {
+                    statusText = "დამტკიცებულია";
+                    statusClass = "approved";
+                    statusColor = "green"; // დაამტკიცებული - მწვანე
+                } else if (loggedInUser.status === "rejected") {
+                    statusText = "უარყოფილია";
+                    statusClass = "rejected";
+                    statusColor = "red"; // უარყოფილი - წითელი
+                }
+    
+                if (loggedInUser.submitted) {
+                    statusText = "წარდგენილია";
+                    statusClass = "submitted";
+                    statusColor = "blue"; // წარდგენილი - ლურჯი
+                }
+    
+                document.getElementById("statusText").textContent = statusText;
+                document.getElementById("statusIndicator").className = `status-indicator ${statusClass}`;
+            }
+    
+            updateStatus();
+    
+            // "წარდგენის" ღილაკის ფუნქცია
+            document.getElementById("submitBtn").addEventListener("click", function () {
+                let allUsers = JSON.parse(localStorage.getItem("allUsers")) || [];
+                let userIndex = allUsers.findIndex(u => u.email === loggedInUser.email);
+                
+                if (userIndex !== -1) {
+                    allUsers[userIndex].submitted = true; // "წარდგენის" სტატუსის ცვლილება
+                    localStorage.setItem("allUsers", JSON.stringify(allUsers));
+                    updateStatus(); // სტატუსის განახლება
+                    alert("თქვენი ინფორმაცია წარდგენილია!");
+                }
+            });
+
+            window.onload = function () {
+    const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser')) || {};
+    const statusIndicator = document.getElementById("statusIndicator");
+
+    if (!loggedInUser.name) {
+        alert("მომხმარებელი არ არის შესული!");
+        window.location.href = "login.html";
+        return;
+    }
+
+    function updateUserStatus() {
+        if (loggedInUser.attendance === "present") {
+            statusIndicator.style.backgroundColor = "green";
+            document.getElementById("statusMessage").textContent = "გამოცხადდა";
+        } else if (loggedInUser.attendance === "absent") {
+            statusIndicator.style.backgroundColor = "red";
+            document.getElementById("statusMessage").textContent = "არ გამოცხადდა";
+        } else {
+            statusIndicator.style.backgroundColor = "gray";
+            document.getElementById("statusMessage").textContent = "დაელოდეთ ადმინისტრატორის გადაწყვეტილებას";
+        }
+    }
+
+    updateUserStatus();  // ეს უნდა დაემატოს, რომ ფუნქცია გამოიძახოს
+    console.log(loggedInUser); // დააკონტროლე, არის თუ არა attendance
+};
+
+
+            const location = localStorage.getItem('location'); // ადმინისტრატორის მიერ შეყვანილი ლოკაცია
+            if (location) {
+                document.getElementById("userLocation").innerHTML = `ლოკაცია: <a href="https://www.google.com/maps?q=${encodeURIComponent(location)}" target="_blank">${location}</a>`;
+            }
+    
+            // სტატუსის განახლება ყოველ 5 წამში (რათა ადმინიდან განახლებული მონაცემები ავტომატურად აისახოს)
+            setInterval(updateStatus, 5000);
+        });
+    </script>
+    
+</body>
+</html>

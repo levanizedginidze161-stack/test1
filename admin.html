@@ -1,0 +1,314 @@
+<!DOCTYPE html> 
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ადმინისტრატორის გვერდი</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+        background-color: white;
+        color: black;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* ღამის რეჟიმის სტილები */
+    body.dark-mode {
+        background-color: #121212;
+        color:  white;
+    }
+
+    header {
+            background-color: #3d74eb;
+            color: rgb(30, 218, 243);
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 15px;
+        }
+
+        .warwera1 {
+            text-align: center;
+            padding: 10px 0;
+        }
+         
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .Chamonatvali {
+            justify-content: center;
+            margin: 20px;
+            padding: 10px;
+            border: 5px solid #61c9f1;
+            border-radius: 20px;
+            width: 300px;
+            text-align: center;
+        }
+
+        button { 
+            padding: 10px; 
+            margin: 10px; 
+            font-size: 16px; 
+        }
+
+    button:hover {
+            background-color: #555;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px;
+            background-color: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .toggle-btn:hover {
+            background-color: #555;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        .user-card {
+            border: 1px solid rgb(247, 6, 6);
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #f9f9f9;
+            color: black;
+            border-radius: 5px;
+        }
+        
+        .submitted { background-color: #ceffcc; }
+</style>
+
+<script>
+function setRegistrationStatus(status) {
+            localStorage.setItem("registrationStatus", status);
+            alert("სარეგისტრაციო გვერდი " + (status === "open" ? "გაიხსნა" : "დაიხურა"));
+            location.reload(); // გვერდის განახლება
+        }
+
+        function loadPendingUsers() {
+    const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+    const userList = document.getElementById('userList');
+    userList.innerHTML = "";
+
+
+      // ვსორტირებთ ისე, რომ წარდგენილი მომხმარებლები (submitted) თავში გამოჩნდნენ
+    allUsers.sort((a, b) => (b.submitted ? 1 : 0) - (a.submitted ? 1 : 0)).reverse();
+
+    allUsers.forEach(user => {
+        const userItem = document.createElement('div');
+        userItem.classList.add("user-card");
+
+        if (user.submitted) {
+            userItem.classList.add("submitted");
+            userItem.innerHTML += "<p style='color: blue;'>სტატუსი: წარდგენილი</p>";
+        }
+
+        userItem.innerHTML += `
+            <p>სახელი: ${user.name}</p>
+            <p>გვარი: ${user.surname}</p>
+            <p>სპეციალობა: ${user.faculty}</p>
+            <p>კურსი: ${user.course}</p>
+            <p>სქესი: ${user.gender}</p>
+            <p>ელ.ფოსტა: ${user.email}</p>
+            <p>პაროლი: ${user.password}</p>
+        `;
+
+         // სურათის ჩვენება
+         if (user.profileImage) {
+                userItem.innerHTML += `<img src="${user.profileImage}" alt="მომხმარებლის სურათი" style="width: 175px; height: 175px; border-radius: 50%;">`;
+            } else {
+                userItem.innerHTML += `<p>სურათი არ არის ატვირთული</p>`;
+            }
+
+            userList.appendChild(userItem);
+
+        if (user.status === "pending") {
+            userItem.innerHTML += `
+                <button onclick="approveUser('${user.email}')">დამტკიცება</button>
+                <button onclick="rejectUser('${user.email}')">უარყოფა</button>
+            `;
+        } else if (user.status === "approved") {
+            userItem.innerHTML += "<p style='color: green;'>სტატუსი: დამტკიცებულია</p>";
+        } else if (user.status === "rejected") {
+            userItem.innerHTML += "<p style='color: red;'>სტატუსი: უარყოფილია</p>";
+        }
+
+        userItem.innerHTML += `
+            <button onclick="markAsPresent('${user.email}')">გამოცხადდა</button>
+            <button onclick="markAsAbsent('${user.email}')">არ გამოცხადდა</button>
+            <button onclick="deleteUser('${user.email}')">წაშლა</button>
+        `;
+
+        // ლოკაციის ველი
+        if (user.location) {
+            userItem.innerHTML += `
+                <p>ლოკაცია: <a href="https://www.google.com/maps?q=${encodeURIComponent(user.location)}" target="_blank">${user.location}</a></p>
+            `;
+        }
+
+        userList.appendChild(userItem);
+    });
+
+}
+
+function approveUser(email) {
+    const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+    const user = allUsers.find(u => u.email === email);
+    if (user) {
+        user.status = "approved";
+        localStorage.setItem('allUsers', JSON.stringify(allUsers));
+        alert(`${user.name} სტატუსი განახლდა: დამტკიცებული`);
+        loadPendingUsers(); // მონაცემების განახლება
+    }
+}
+
+function rejectUser(email) {
+    updateUserStatus(email, "rejected");
+}
+
+function markAsPresent(email) {
+    updateAttendance(email, "present");
+}
+
+function markAsAbsent(email) {
+    updateAttendance(email, "absent");
+}
+
+function updateUserStatus(email, status) {
+    const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+    const user = allUsers.find(u => u.email === email);
+    if (user) {
+        user.status = status;
+        localStorage.setItem('allUsers', JSON.stringify(allUsers));
+        alert(`${user.name} სტატუსი განახლდა: ${status}`);
+        loadPendingUsers();
+    }
+}
+
+function updateAttendance(email, attendanceStatus) {
+    const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+    const user = allUsers.find(u => u.email === email);
+    if (user) {
+        user.attendance = attendanceStatus;
+        localStorage.setItem('allUsers', JSON.stringify(allUsers));
+
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+        if (loggedInUser && loggedInUser.email === email) {
+            loggedInUser.attendance = attendanceStatus;
+            localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+        }
+
+        alert(`მომხმარებლის დასწრების სტატუსი განახლდა: ${attendanceStatus === "present" ? "გამოცხადდა" : "არ გამოცხადდა"}`);
+        loadPendingUsers();
+    }
+}
+
+function deleteUser(email) {
+    const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+    const updatedUsers = allUsers.filter(u => u.email !== email);
+    localStorage.setItem('allUsers', JSON.stringify(updatedUsers));
+    alert("მომხმარებელი წაიშალა!");
+    loadPendingUsers();
+}
+
+function saveLocation() {
+    const locationInput = document.getElementById('locationInput').value;
+    if (locationInput) {
+        localStorage.setItem('location', locationInput);
+        alert("ლოკაცია შეინახა: " + locationInput);
+    } else {
+        alert("გთხოვთ შეიყვანოთ ლოკაცია!");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadPendingUsers();
+    setInterval(updateCounters, 3000);
+});
+</script>
+
+</head>
+<body>
+    <header>
+        <h1>სამცხე-ჯავახეთის სახელმწიფო უნივერსიტეტი</h1> 
+    </header>
+    <div class="warwera1">
+    <h2>ადმინისტრატორის გვერდი</h2>
+</div>
+
+    <!-- ღამის რეჟიმის გადამრთველი ღილაკი -->
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙 / ☀</button>
+
+  <button onclick="setRegistrationStatus('open')">რეგისტრაციის გახსნა</button>
+    <button onclick="setRegistrationStatus('closed')">რეგისტრაციის დახურვა</button>
+    <div class="counter-container">
+        <div class="counter-box">რეგისტრაციის მსურველები: <span id="totalApplicants">0</span></div>
+        <div class="counter-box">დადასტურებული მომხმარებლები: <span id="approvedUsers">0</span></div>
+        <div class="counter-box">უარყოფილი მომხმარებლები: <span id="rejectedUsers">0</span></div>
+        <div class="counter-box">გამოცხადებულები: <span id="presentUsers">0</span></div>
+        <div class="counter-box">გაუცდენელები: <span id="absentUsers">0</span></div>
+        <div class="counter-box">წარდგენილი მომხმარებლები: <span id="submittedUsers">0</span></div>
+    </div>
+<main>
+    <div class="Chamonatvali">
+        
+        <form>
+<div id="userList"></div>
+</form>
+</div>
+</main>
+
+<!-- ადმინისტრატორისთვის ლოკაციის ველი -->
+<div class="container">
+    <label for="locationInput">შეიყვანეთ ლოკაცია:</label>
+    <input type="text" id="locationInput" placeholder="ლოკაციის მისამართი">
+    <button onclick="saveLocation()">შენახვა</button>
+</div>
+
+<script>
+    function updateCounters() {
+        const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+        
+        document.getElementById('totalApplicants').textContent = allUsers.length;
+        document.getElementById('approvedUsers').textContent = allUsers.filter(u => u.status === 'approved').length;
+        document.getElementById('rejectedUsers').textContent = allUsers.filter(u => u.status === 'rejected').length;
+        document.getElementById('presentUsers').textContent = allUsers.filter(u => u.attendance === 'present').length;
+        document.getElementById('absentUsers').textContent = allUsers.filter(u => u.attendance === 'absent').length;
+        document.getElementById('submittedUsers').textContent = allUsers.filter(u => u.submitted).length;
+    }
+</script>
+
+<script>
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+
+        // შევინახოთ მომხმარებლის არჩევანი localStorage-ში
+        if (document.body.classList.contains("dark-mode")) {
+            localStorage.setItem("theme", "dark");
+        } else {
+            localStorage.setItem("theme", "light");
+        }
+    }
+    // თუ მომხმარებელმა ადრე აირჩია ღამის რეჟიმი, აღვადგინოთ
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+</script>
+</body>
+</html>

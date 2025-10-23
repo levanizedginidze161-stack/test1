@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ავტორიზაცია</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        header {
+            background-color: #3d74eb;
+            color: rgb(30, 218, 243);
+            filter: blur(10px);
+            filter: drop-shadow(0px 42px 100px #08e7f7);
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 15px;
+        }
+    
+        .warwera1 {
+            text-align: center;
+            padding: 10px 0;
+        }
+    
+       
+    
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .registracia {
+            justify-content: center;
+            margin: 20px;
+            padding: 10px;
+            border: 5px solid #61c9f1;
+            border-radius: 20px;
+            width: 300px;
+            text-align: center;
+        }
+        
+        button {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        footer {
+            background-color: #3d74eb;
+            color: rgb(30, 218, 243);
+            text-align: center;
+            padding: 10px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0px -30px 50px 3px #4cc8ee;
+        }
+        .informacia{
+            margin: 20px;
+            padding: 10px;
+            border: 5px solid #08e7dc;
+            border-radius: 400px;
+            width: 300px;
+            text-align: center;
+        }
+    </style>
+
+
+
+
+    <script>
+        function validateEmail(email) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailPattern.test(email);
+        }
+
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !email || !password) {
+                alert("გთხოვთ შეიყვანოთ ყველა ველი!");
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                alert("გთხოვთ სწორად შეიყვანოთ ელ.ფოსტა!");
+                return;
+            }
+
+            const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+
+            if (username === "admin123" && email === "admin@example.com" && password === "sjsuni") {
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            if (allUsers.length === 0) {
+                alert("მომხმარებელი ჯერ არ არის რეგისტრირებული!");
+                return;
+            }
+
+            const user = allUsers.find(u => u.name.toLowerCase() === username.toLowerCase() &&
+                u.email === email && u.password === password);
+
+            if (!user) {
+                alert("მომხმარებელი არ მოიძებნა ან პაროლი არასწორია!");
+                return;
+            }
+
+            localStorage.setItem('loggedInUser', JSON.stringify(user));
+            window.location.href = 'user.html';
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>სამცხე ჯავახეთის სახელმწიფო უნივერსიტეტი</h1> 
+    </header>
+<div class="warwera1">
+ <h2>ავტორიზაცია</h2>
+</div>
+    
+    <main>
+        <div class="registracia">
+    <form>
+    <label>სახელი:</label>
+    <input type="text" id="username" placeholder="შეიყვანეთ სახელი" />
+    <br />
+    <label>ელ.ფოსტა:</label>
+    <input type="email" id="email" placeholder="შეიყვანეთ ელ.ფოსტა" />
+    <br />
+    <label>პაროლი:</label>
+    <input type="password" id="password" placeholder="შეიყვანეთ პაროლი" />
+    <br />
+    <button type="button" onclick="login()">შესვლა</button>
+</form>
+</div>
+</main>
+
+<footer>
+    <div class="informacia">
+        <h1>საკონტაქტო ინფორმაცია</h1>
+        <p> ახალციხე </p>
+        <p>
+          info@example.com
+        </p>
+        <p> 598469206 </p>
+        <p> 571259619 </p>
+    </div>
+    <div class="informacia">
+        <h1>ონლაინ საკონტაქტო ინფორმაცია</h1>
+        <p> FACEBOOK</p>
+        <p>
+          INSTAGRAM
+        </p>
+        <p> TWITER </p>
+    </div>
+</footer>
+</body>
+</html>
